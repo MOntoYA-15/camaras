@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DVR Viewer — Centro de Vigilancia</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ LOGIN PAGE -->
+<div id="login-page" class="page">
+  <div class="login-bg">
+    <div class="scan-line"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2"/>
+          <circle cx="30" cy="30" r="12" fill="currentColor" opacity="0.3"/>
+          <circle cx="30" cy="30" r="6" fill="currentColor"/>
+          <line x1="30" y1="2" x2="30" y2="10" stroke="currentColor" stroke-width="2"/>
+          <line x1="30" y1="50" x2="30" y2="58" stroke="currentColor" stroke-width="2"/>
+          <line x1="2" y1="30" x2="10" y2="30" stroke="currentColor" stroke-width="2"/>
+          <line x1="50" y1="30" x2="58" y2="30" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <h1>DVR VIEWER</h1>
+      <p class="login-subtitle">SISTEMA DE VIGILANCIA</p>
+    </div>
+
+    <form class="login-form" id="login-form">
+      <div class="login-status" id="login-status"></div>
+      <div class="form-group">
+        <label for="username">USUARIO</label>
+        <input type="text" id="username" autocomplete="username" placeholder="Ingrese usuario" required />
+      </div>
+      <div class="form-group">
+        <label for="password">CONTRASEÑA</label>
+        <div class="password-wrap">
+          <input type="password" id="password" autocomplete="current-password" placeholder="Ingrese contraseña" required />
+          <button type="button" class="toggle-pass" onclick="togglePass()">👁</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-login" id="login-btn">
+        <span>ACCEDER AL SISTEMA</span>
+        <div class="btn-glow"></div>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <span class="blink-dot"></span>
+      <span>SISTEMA SEGURO — ACCESO RESTRINGIDO</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ APP PAGE -->
+<div id="app-page" class="page hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="logo-icon-sm">⬡</span>
+        <span class="logo-text">DVR<strong>VIEWER</strong></span>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Colapsar">◀</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="live" onclick="navigate('live')">
+        <span class="nav-icon">◉</span>
+        <span class="nav-label">En Vivo</span>
+        <span class="live-badge" id="stream-count-badge">0</span>
+      </button>
+      <button class="nav-item" data-section="recordings" onclick="navigate('recordings')">
+        <span class="nav-icon">⏺</span>
+        <span class="nav-label">Grabaciones</span>
+      </button>
+      <button class="nav-item" data-section="settings" onclick="navigate('settings')">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Configuración</span>
+      </button>
+      <button class="nav-item" data-section="status" onclick="navigate('status')">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Estado Sistema</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">A</div>
+        <div class="user-details">
+          <span class="user-name" id="sidebar-username">admin</span>
+          <span class="user-role">Administrador</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()" title="Cerrar sesión">⏻</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="breadcrumb">
+          <span id="page-title">EN VIVO</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="system-clock" id="system-clock">00:00:00</div>
+        <div class="system-date" id="system-date">—</div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span id="active-streams-label">0 streams</span>
+        </div>
+        <button class="btn-icon" onclick="navigate('status')" title="Estado del sistema">◈</button>
+      </div>
+    </header>
+
+    <!-- ════ LIVE SECTION ════════════════════════════════════ -->
+    <section id="live-section" class="content-section">
+      <div class="section-toolbar">
+        <div class="toolbar-left">
+          <span class="section-label">CÁMARAS EN VIVO</span>
+          <div class="layout-btns">
+            <button class="layout-btn active" data-layout="1" onclick="setLayout(1)" title="1 cámara">▣</button>
+            <button class="layout-btn" data-layout="4" onclick="setLayout(4)" title="4 cámaras">⊞</button>
+            <button class="layout-btn" data-layout="9" onclick="setLayout(9)" title="9 cámaras">⊟</button>
+            <button class="layout-btn" data-layout="16" onclick="setLayout(16)" title="16 cámaras">⊠</button>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-action" onclick="startAllStreams()">
+            <span>▶</span> Iniciar Todo
+          </button>
+          <button class="btn-action btn-danger" onclick="stopAllStreams()">
+            <span>■</span> Detener Todo
+          </button>
+          <button class="btn-action" onclick="refreshAllStreams()">
+            <span>↺</span> Recargar
+          </button>
+        </div>
+      </div>
+
+      <!-- DVR FILTER TABS -->
+      <div class="dvr-tabs" id="dvr-tabs">
+        <button class="dvr-tab active" data-dvr="all" onclick="filterDvr('all')">Todas</button>
+      </div>
+
+      <!-- CAMERA GRID -->
+      <div class="camera-grid layout-4" id="camera-grid">
+        <div class="grid-placeholder">
+          <div class="placeholder-icon">⬡</div>
+          <p>Cargando cámaras...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ RECORDINGS SECTION ═══════════════════════════════ -->
+    <section id="recordings-section" class="content-section hidden">
+      <div class="section-toolbar">
+        <span class="section-label">GRABACIONES</span>
+      </div>
+
+      <div class="recordings-layout">
+        <!-- FILTERS PANEL -->
+        <div class="rec-filters-panel">
+          <h3 class="panel-title">Filtros de Búsqueda</h3>
+
+          <div class="form-group">
+            <label>DVR</label>
+            <select id="rec-dvr" onchange="updateRecChannels()">
+              <option value="">Seleccionar DVR...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Canal / Cámara</label>
+            <select id="rec-channel">
+              <option value="">Seleccionar cámara...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Fecha y Hora Inicio</label>
+            <input type="datetime-local" id="rec-start" />
+          </div>
+
+          <div class="form-group">
+            <label>Fecha y Hora Fin</label>
+            <input type="datetime-local" id="rec-end" />
+          </div>
+
+          <div class="form-group">
+            <label>Stream</label>
+            <select id="rec-substream">
+              <option value="0">Principal (alta calidad)</option>
+              <option value="1">Secundario (menor resolución)</option>
+            </select>
+          </div>
+
+          <button class="btn-primary w-full" onclick="generatePlaybackUrl()">
+            ▶ Generar URL de Reproducción
+          </button>
+
+          <div class="rtsp-url-box hidden" id="rtsp-url-box">
+            <label>URL RTSP Generada:</label>
+            <div class="rtsp-url-display" id="rtsp-url-text"></div>
+            <button class="btn-sm" onclick="copyRtspUrl()">Copiar URL</button>
+          </div>
+        </div>
+
+        <!-- PLAYER PANEL -->
+        <div class="rec-player-panel">
+          <div class="player-header">
+            <span id="player-cam-name">Seleccione un canal para reproducir</span>
+            <div class="player-actions">
+              <button class="btn-icon" onclick="togglePlayerFullscreen()" title="Pantalla completa">⛶</button>
+              <button class="btn-icon" onclick="takePlayerSnapshot()" title="Captura">📷</button>
+            </div>
+          </div>
+
+          <div class="player-container" id="player-container">
+            <div class="player-placeholder" id="player-placeholder">
+              <div class="placeholder-icon">⏺</div>
+              <p>Configure los filtros y haga clic en<br/>"Generar URL de Reproducción"</p>
+              <p class="placeholder-hint">Luego presione el botón de reproducción abajo</p>
+            </div>
+            <video
+              id="playback-video"
+              class="playback-video hidden"
+              controls
+              autoplay
+              muted
+              playsinline
+            ></video>
+          </div>
+
+          <div class="player-controls">
+            <button class="btn-primary" onclick="startPlayback()">▶ Reproducir Grabación</button>
+            <button class="btn-action" onclick="stopPlayback()">■ Detener</button>
+            <button class="btn-action" onclick="startLiveFromRec()">◉ Ver En Vivo</button>
+          </div>
+
+          <div class="playback-tips">
+            <h4>💡 Información</h4>
+            <ul>
+              <li>La URL RTSP generada usa las credenciales del DVR seleccionado</li>
+              <li>Para <strong>Epcom/Hikvision</strong>: soporta reproducción por tiempo nativa</li>
+              <li>Para <strong>Dahua</strong>: soporta parámetros starttime/endtime</li>
+              <li>Para <strong>AVR Genérico</strong>: puede variar según firmware</li>
+              <li>Si no funciona, accede directamente al DVR por su IP para reproducir</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ SETTINGS SECTION ═════════════════════════════════ -->
+    <section id="settings-section" class="content-section hidden">
+      <div class="section-toolbar">
+        <span class="section-label">CONFIGURACIÓN DE DVRs</span>
+        <button class="btn-action" onclick="showAddDvrForm()">+ Agregar DVR</button>
+      </div>
+
+      <div id="dvr-list" class="dvr-list">
+        <!-- DVR cards rendered by JS -->
+      </div>
+
+      <!-- ADD/EDIT DVR MODAL -->
+      <div class="modal-overlay hidden" id="dvr-modal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2 id="modal-dvr-title">Agregar DVR</h2>
+            <button class="modal-close" onclick="closeDvrModal()">✕</button>
+          </div>
+          <form id="dvr-form" onsubmit="saveDvr(event)">
+            <input type="hidden" id="dvr-edit-id" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Nombre del DVR *</label>
+                <input type="text" id="dvr-name" placeholder="Ej: Entrada Principal" required />
+              </div>
+              <div class="form-group">
+                <label>Marca *</label>
+                <select id="dvr-brand">
+                  <option value="hikvision">Hikvision / Epcom</option>
+                  <option value="dahua">Dahua</option>
+                  <option value="generic">Genérico / AVR / Otro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dirección IP *</label>
+                <input type="text" id="dvr-ip" placeholder="192.168.1.100" required pattern="^(\d{1,3}\.){3}\d{1,3}$" />
+              </div>
+              <div class="form-group">
+                <label>Puerto RTSP</label>
+                <input type="number" id="dvr-rtsp-port" value="554" min="1" max="65535" />
+              </div>
+              <div class="form-group">
+                <label>Puerto HTTP</label>
+                <input type="number" id="dvr-http-port" value="80" min="1" max="65535" />
+              </div>
+              <div class="form-group">
+                <label>Número de Canales</label>
+                <select id="dvr-channels">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="8">8</option>
+                  <option value="16">16</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Usuario DVR</label>
+                <input type="text" id="dvr-username" placeholder="admin" value="admin" />
+              </div>
+              <div class="form-group">
+                <label>Contraseña DVR</label>
+                <input type="password" id="dvr-password" placeholder="Contraseña del DVR" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-action" onclick="closeDvrModal()">Cancelar</button>
+              <button type="submit" class="btn-primary">Guardar DVR</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ STATUS SECTION ════════════════════════════════════ -->
+    <section id="status-section" class="content-section hidden">
+      <div class="section-toolbar">
+        <span class="section-label">ESTADO DEL SISTEMA</span>
+        <button class="btn-action" onclick="loadSystemStatus()">↺ Actualizar</button>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="status-card-icon">◉</div>
+          <div class="status-card-info">
+            <span class="status-card-label">Streams Activos</span>
+            <span class="status-card-value" id="st-streams">—</span>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">⏱</div>
+          <div class="status-card-info">
+            <span class="status-card-label">Tiempo Activo</span>
+            <span class="status-card-value" id="st-uptime">—</span>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">⬡</div>
+          <div class="status-card-info">
+            <span class="status-card-label">Memoria Usada</span>
+            <span class="status-card-value" id="st-memory">—</span>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">◈</div>
+          <div class="status-card-info">
+            <span class="status-card-label">Versión Node.js</span>
+            <span class="status-card-value" id="st-node">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-streams-list">
+        <h3>Streams Activos</h3>
+        <div id="active-streams-list" class="streams-list">
+          <p class="text-muted">No hay streams activos</p>
+        </div>
+      </div>
+
+      <div class="status-dvrs-list">
+        <h3>DVRs Configurados</h3>
+        <div id="status-dvrs" class="streams-list"></div>
+      </div>
+    </section>
+
+  </div><!-- /main-wrapper -->
+</div><!-- /app-page -->
+
+<!-- ═══════════════════════════════════════════════════ FULLSCREEN MODAL -->
+<div class="modal-overlay hidden" id="fullscreen-modal">
+  <div class="fullscreen-box">
+    <div class="fullscreen-header">
+      <span id="fs-cam-name">Cámara</span>
+      <div class="fullscreen-actions">
+        <button class="btn-icon" onclick="takeFullscreenSnapshot()" title="Captura">📷</button>
+        <button class="btn-icon" onclick="closeFullscreen()" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <video id="fullscreen-video" class="fullscreen-video" autoplay muted playsinline></video>
+    <div class="fullscreen-footer">
+      <span id="fs-rtsp-url" class="fs-url"></span>
+      <span id="fs-time" class="fs-time"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ TOAST NOTIFICATION -->
+<div id="toast-container"></div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

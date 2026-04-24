@@ -1,0 +1,59 @@
+{
+  "dvrs": [
+    {
+      "id": "epcom_lb7",
+      "name": "Epcom - LB7TURBOKIT4P",
+      "brand": "hikvision",
+      "ip": "192.168.1.100",
+      "httpPort": 80,
+      "rtspPort": 554,
+      "username": "admin",
+      "password": "admin123",
+      "channels": 4,
+      "cameras": [
+        { "id": "epcom_ch1", "name": "Entrada Principal", "channel": 1, "enabled": true },
+        { "id": "epcom_ch2", "name": "Área Trasera",      "channel": 2, "enabled": true },
+        { "id": "epcom_ch3", "name": "Pasillo",           "channel": 3, "enabled": true },
+        { "id": "epcom_ch4", "name": "Estacionamiento",   "channel": 4, "enabled": true }
+      ]
+    },
+    {
+      "id": "dahua_xvr",
+      "name": "Dahua - DH-XVR1B08-I",
+      "brand": "dahua",
+      "ip": "192.168.1.101",
+      "httpPort": 80,
+      "rtspPort": 554,
+      "username": "admin",
+      "password": "admin123",
+      "channels": 8,
+      "cameras": [
+        { "id": "dahua_ch1", "name": "Cámara 1", "channel": 1, "enabled": true  },
+        { "id": "dahua_ch2", "name": "Cámara 2", "channel": 2, "enabled": true  },
+        { "id": "dahua_ch3", "name": "Cámara 3", "channel": 3, "enabled": true  },
+        { "id": "dahua_ch4", "name": "Cámara 4", "channel": 4, "enabled": true  },
+        { "id": "dahua_ch5", "name": "Cámara 5", "channel": 5, "enabled": false },
+        { "id": "dahua_ch6", "name": "Cámara 6", "channel": 6, "enabled": false },
+        { "id": "dahua_ch7", "name": "Cámara 7", "channel": 7, "enabled": false },
+        { "id": "dahua_ch8", "name": "Cámara 8", "channel": 8, "enabled": false }
+      ]
+    },
+    {
+      "id": "avr_7904",
+      "name": "AVR - 7904T-NH",
+      "brand": "generic",
+      "ip": "192.168.1.102",
+      "httpPort": 80,
+      "rtspPort": 554,
+      "username": "admin",
+      "password": "admin123",
+      "channels": 4,
+      "cameras": [
+        { "id": "avr_ch1", "name": "Zona A", "channel": 1, "enabled": true },
+        { "id": "avr_ch2", "name": "Zona B", "channel": 2, "enabled": true },
+        { "id": "avr_ch3", "name": "Zona C", "channel": 3, "enabled": true },
+        { "id": "avr_ch4", "name": "Zona D", "channel": 4, "enabled": true }
+      ]
+    }
+  ]
+}
